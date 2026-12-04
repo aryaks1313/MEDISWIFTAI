@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSwift AI</title>
+    <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body data-role="customer">
+<header class="header">
+    <div class="header-inner">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+            <h1>MediSwift AI</h1>
+            <p>Customer dashboard</p>
+        </div>
+    </div>
+</header>
+
+<main class="container hidden" id="dashboard">
+    <div class="panel user-bar">
+        <strong id="user-name"></strong>
+        <button id="logout-button" class="secondary">Sign out</button>
+    </div>
+    <p id="dashboard-message" class="message" role="status"></p>
+
+    <section class="panel catalogue">
+        <div class="catalogue-banner">
+            <div>
+                <h2>Find medicines</h2>
+                <p>Browse local pharmacy stock and order for delivery.</p>
+            </div>
+            <div class="capsule-art" aria-hidden="true"><span></span><span></span></div>
+        </div>
+        <label for="shop-filter">Pharmacy</label>
+        <select id="shop-filter"><option value="">All pharmacies</option></select>
+        <div id="shops-list"></div>
+        <label for="medicine-search">Medicine name, generic name or brand</label>
+        <input id="medicine-search" type="search">
+        <div id="medicine-list" class="medicine-grid"></div>
+    </section>
+    <section class="panel checkout">
+        <h2>Your cart</h2>
+        <div id="cart-list"></div>
+        <p id="cart-total"></p>
+        <label for="delivery-address">Delivery address</label>
+        <textarea id="delivery-address" rows="2" maxlength="500"></textarea>
+        <button id="use-location" class="secondary">Use my location</button>
+        <p id="location-message" role="status"></p>
+        <label for="payment-method">Payment method</label>
+        <select id="payment-method">
+            <option value="demo_online">Demo online payment</option>
+            <option value="cash_on_delivery">Simulated cash on delivery</option>
+        </select>
+        <button id="place-order-button">Submit order request</button>
+        <p id="order-message" class="message" role="status"></p>
+        <p id="support"></p>
+    </section>
+
+    <section class="panel prescription">
+        <h2>Upload a prescription</h2>
+        <form id="prescription-form">
+            <label for="prescription-file">Upload a JPG, PNG, WEBP or PDF</label>
+            <input id="prescription-file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
+            <label for="typed-text">Medicine names as written (optional)</label>
+            <textarea id="typed-text" maxlength="2000" rows="2"></textarea>
+            <button type="submit">Attach prescription</button>
+        </form>
+        <p id="prescription-message" class="message" role="status"></p>
+    </section>
+    <section class="panel order-history">
+        <h2>Track your orders</h2>
+        <button id="refresh-orders-button" class="secondary">Refresh orders</button>
+        <div id="orders-list"></div>
+    </section>
+</main>
+<script src="js/common.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

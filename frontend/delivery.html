@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSwift AI</title>
+    <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body data-role="delivery_person">
+<header class="header">
+    <div class="header-inner">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+            <h1>MediSwift AI</h1>
+            <p>Delivery dashboard</p>
+        </div>
+    </div>
+</header>
+
+<main class="container hidden" id="dashboard">
+    <div class="panel user-bar">
+        <strong id="user-name"></strong>
+        <button id="logout-button" class="secondary">Sign out</button>
+    </div>
+    <p id="dashboard-message" class="message" role="status"></p>
+
+    <section class="panel">
+        <h2>Orders</h2>
+        <button id="refresh-orders-button" class="secondary">Refresh orders</button>
+        <div id="orders-list"></div>
+    </section>
+</main>
+<script src="js/common.js"></script>
+</body>
+</html>

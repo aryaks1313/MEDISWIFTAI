@@ -1,367 +1,174 @@
-const API_BASE = "http://127.0.0.1:8000/api";
-
-let token = "";
-let currentUser = null;
 let medicines = [];
+let shops = [];
 let cart = [];
+let prescriptionId = null;
+let coordinates = null;
+let searchRequest = 0;
 
-const $ = (id) => document.getElementById(id);
-
-function setMessage(id, text, isError = false) {
-    const element = $(id);
-    element.textContent = text;
-    element.classList.toggle("error", isError);
-}
-
-async function apiRequest(path, options = {}) {
-    const headers = options.headers || {};
-
-    if (token) {
-        headers.Authorization = `Bearer ${token}`;
-    }
-
-    if (
-        options.body &&
-        !(options.body instanceof FormData) &&
-        !headers["Content-Type"]
-    ) {
-        headers["Content-Type"] = "application/json";
-    }
-
-    const response = await fetch(`${API_BASE}${path}`, {
-        ...options,
-        headers,
-    });
-
-    const result = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(result.detail || "Request failed");
-    }
-
-    return result;
-}
-
-function showApplication(user) {
-    currentUser = user;
-    $("auth-section").classList.add("hidden");
-    $("app-section").classList.remove("hidden");
-
-    $("user-name").textContent = user.name;
-    $("user-role").textContent = `Role: ${user.role}`;
-
-    loadMedicines();
-    loadOrders();
-}
-
-function logout() {
-    token = "";
-    currentUser = null;
-    cart = [];
-
-    $("app-section").classList.add("hidden");
-    $("auth-section").classList.remove("hidden");
-    $("login-password").value = "";
+async function initializeDashboard() {
+    const config = await apiRequest("/config");
+    $("support").textContent = config.support_phone
+        ? `Customer care: ${config.support_phone}` : "For order help, call the pharmacy listed on your order.";
+    shops = await apiRequest("/shops");
+    for (const shop of shops) $("shop-filter").add(new Option(shop.name, shop.id));
+    renderShops();
+    await loadMedicines();
     renderCart();
 }
 
-$("login-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    try {
-        const result = await apiRequest("/auth/login", {
-            method: "POST",
-            body: JSON.stringify({
-                email: $("login-email").value.trim(),
-                password: $("login-password").value,
-            }),
-        });
-
-        token = result.access_token;
-        showApplication(result.user);
-        setMessage("auth-message", "");
-    } catch (error) {
-        setMessage("auth-message", error.message, true);
+function renderShops() {
+    const container = $("shops-list");
+    const selected = $("shop-filter").value;
+    container.replaceChildren();
+    for (const shop of shops.filter(item => !selected || item.id === Number(selected))) {
+        const row = element("div");
+        locationDetails(row, shop.name, shop.address, shop.latitude, shop.longitude);
+        row.append(element("p", `Pharmacy phone: ${shop.phone}`));
+        container.append(row);
     }
-});
-
-$("logout-button").addEventListener("click", logout);
-
-$("show-register-button").addEventListener("click", () => {
-    $("login-form").classList.add("hidden");
-    $("show-register-button").classList.add("hidden");
-    $("register-form").classList.remove("hidden");
-    setMessage("auth-message", "");
-});
-
-$("show-login-button").addEventListener("click", () => {
-    $("register-form").classList.add("hidden");
-    $("login-form").classList.remove("hidden");
-    $("show-register-button").classList.remove("hidden");
-    setMessage("auth-message", "");
-});
-
-$("register-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    try {
-        const result = await apiRequest("/auth/register", {
-            method: "POST",
-            body: JSON.stringify({
-                name: $("register-name").value.trim(),
-                email: $("register-email").value.trim(),
-                password: $("register-password").value,
-                role: $("register-role").value,
-            }),
-        });
-
-        setMessage(
-            "auth-message",
-            "Registration successful! Please log in."
-        );
-
-        $("register-form").reset();
-        $("register-form").classList.add("hidden");
-        $("login-form").classList.remove("hidden");
-        $("show-register-button").classList.remove("hidden");
-
-        $("login-email").value = result.user.email;
-    } catch (error) {
-        setMessage("auth-message", error.message, true);
-    }
-});
-
+}
 
 async function loadMedicines() {
+    const request = ++searchRequest;
+    const container = $("medicine-list");
+    const query = new URLSearchParams({search: $("medicine-search").value.trim()});
+    if ($("shop-filter").value) query.set("shop_id", $("shop-filter").value);
     try {
-        const search = $("medicine-search").value.trim();
-        medicines = await apiRequest(
-            `/medicines?search=${encodeURIComponent(search)}`
-        );
-
-        renderMedicines();
+        const results = await apiRequest(`/medicines?${query}`);
+        if (request !== searchRequest) return;
+        medicines = results;
+        container.replaceChildren();
+        if (!medicines.length) container.textContent = "No medicines found.";
+        for (const medicine of medicines) {
+            const card = element("article");
+            card.className = "medicine-card";
+            card.append(
+                element("h3", medicine.name),
+                element("p", [medicine.brand_name, medicine.strength, medicine.dosage_form].filter(Boolean).join(" · ")),
+                element("p", `${medicine.pharmacy_name} · ₹${medicine.price.toFixed(2)} · ${medicine.stock} in stock`),
+                element("p", medicine.requires_prescription ? "Prescription required" : "Available without a prescription")
+            );
+            action(card, "Add to cart", () => addToCart(medicine)).disabled = medicine.stock <= 0;
+            container.append(card);
+        }
     } catch (error) {
-        $("medicine-list").textContent = error.message;
+        if (request === searchRequest) container.textContent = error.message;
     }
 }
 
-function renderMedicines() {
-    const container = $("medicine-list");
-    container.innerHTML = "";
-
-    if (!medicines.length) {
-        container.textContent = "No medicines found.";
+function addToCart(medicine) {
+    if (cart.length && cart[0].shop_id !== medicine.shop_id) {
+        setMessage("dashboard-message", "Check out one pharmacy at a time. Clear your cart to switch.", true);
         return;
     }
-
-    medicines.forEach((medicine) => {
-        const card = document.createElement("div");
-        card.className = "medicine-card";
-
-        const title = document.createElement("h3");
-        title.textContent = medicine.name;
-
-        const generic = document.createElement("p");
-        generic.textContent = `Generic: ${medicine.generic_name}`;
-
-        const price = document.createElement("p");
-        price.textContent = `Price: ₹${Number(medicine.price).toFixed(2)}`;
-
-        const stock = document.createElement("p");
-        stock.textContent = `Available stock: ${medicine.stock}`;
-
-        const prescription = document.createElement("p");
-        prescription.textContent = medicine.requires_prescription
-            ? "Prescription required"
-            : "No prescription flag";
-
-        const addButton = document.createElement("button");
-        addButton.textContent = "Add to cart";
-        addButton.disabled = medicine.stock <= 0;
-        addButton.addEventListener("click", () => addToCart(medicine.id));
-
-        card.append(
-            title,
-            generic,
-            price,
-            stock,
-            prescription,
-            addButton
-        );
-
-        container.appendChild(card);
-    });
-}
-
-function addToCart(medicineId) {
-    const medicine = medicines.find((item) => item.id === medicineId);
-    if (!medicine) return;
-
-    const existing = cart.find((item) => item.medicine_id === medicineId);
-
-    if (existing) {
-        if (existing.quantity >= medicine.stock) {
-            alert("You cannot add more than available stock.");
-            return;
-        }
-        existing.quantity += 1;
-    } else {
-        cart.push({
-            medicine_id: medicine.id,
-            name: medicine.name,
-            price: Number(medicine.price),
-            quantity: 1,
-            stock: medicine.stock,
-        });
+    const existing = cart.find(item => item.id === medicine.id);
+    if (existing && existing.quantity >= medicine.stock) {
+        setMessage("dashboard-message", "This quantity exceeds available stock.", true);
+        return;
     }
-
+    if (existing) existing.quantity += 1;
+    else cart.push({...medicine, quantity: 1});
+    setMessage("dashboard-message", `Added ${medicine.name} to your cart.`);
     renderCart();
 }
 
 function renderCart() {
-    const container = $("cart-list");
-    container.innerHTML = "";
-
+    const rows = $("cart-list");
+    rows.replaceChildren();
+    if (!cart.length) rows.textContent = "Your cart is empty.";
     let total = 0;
-
-    cart.forEach((item, index) => {
+    for (const item of cart) {
         total += item.price * item.quantity;
-
-        const row = document.createElement("div");
+        const row = element("div", `${item.name} · ${item.quantity} × ₹${item.price.toFixed(2)} `);
         row.className = "cart-item";
-
-        const description = document.createElement("span");
-        description.textContent =
-            `${item.name} — ${item.quantity} × ₹${item.price.toFixed(2)}`;
-
-        const remove = document.createElement("button");
-        remove.className = "secondary";
-        remove.textContent = "Remove";
-        remove.addEventListener("click", () => {
-            cart.splice(index, 1);
+        action(row, "Remove one", () => {
+            item.quantity -= 1;
+            if (!item.quantity) cart = cart.filter(entry => entry !== item);
             renderCart();
         });
-
-        row.append(description, remove);
-        container.appendChild(row);
-    });
-
-    $("cart-total").textContent = `Total: ₹${total.toFixed(2)}`;
+        rows.append(row);
+    }
+    $("cart-total").textContent = `Total ₹${total.toFixed(2)}`;
+    $("place-order-button").disabled = !cart.length;
 }
 
 $("medicine-search").addEventListener("input", loadMedicines);
+$("shop-filter").addEventListener("change", () => {
+    renderShops();
+    loadMedicines();
+});
+
+$("use-location").addEventListener("click", () => {
+    if (!navigator.geolocation) {
+        $("location-message").textContent = "Location is unavailable. Enter your address below.";
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(position => {
+        coordinates = {delivery_latitude: position.coords.latitude, delivery_longitude: position.coords.longitude};
+        $("location-message").textContent = "Location attached to this order.";
+    }, () => {
+        $("location-message").textContent = "Location access unavailable. You can use your written address.";
+    }, {timeout: 10000});
+});
 
 $("place-order-button").addEventListener("click", async () => {
-    if (!cart.length) {
-        setMessage("order-message", "Your cart is empty.", true);
-        return;
-    }
-
-    const address = $("delivery-address").value.trim();
-
-    if (address.length < 5) {
-        setMessage("order-message", "Please enter a delivery address.", true);
-        return;
-    }
-
-    const prescriptionValue = $("prescription-id").value.trim();
-
+    const button = $("place-order-button");
+    if (button.disabled) return;
+    button.disabled = true;
     try {
-        const order = await apiRequest("/orders", {
-            method: "POST",
-            body: JSON.stringify({
-                items: cart.map((item) => ({
-                    medicine_id: item.medicine_id,
-                    quantity: item.quantity,
-                })),
-                delivery_address: address,
-                prescription_id: prescriptionValue
-                    ? Number(prescriptionValue)
-                    : null,
-            }),
-        });
-
+        const order = await apiRequest("/orders", {method: "POST", body: {
+            items: cart.map(item => ({medicine_id: item.id, quantity: item.quantity})),
+            delivery_address: $("delivery-address").value.trim(),
+            payment_method: $("payment-method").value,
+            prescription_id: prescriptionId,
+            ...coordinates
+        }});
         cart = [];
-        renderCart();
-
-        setMessage(
-            "order-message",
-            `Order #${order.id} placed. Status: ${order.status}`
-        );
-
-        loadOrders();
-        loadMedicines();
+        prescriptionId = null;
+        $("prescription-form").reset();
+        setMessage("prescription-message", "");
+        setMessage("order-message", `Order #${order.id} submitted · ${labelStatus(order.status)}`);
+        await Promise.all([loadMedicines(), loadOrders()]);
     } catch (error) {
         setMessage("order-message", error.message, true);
+    } finally {
+        renderCart();
     }
 });
 
-$("prescription-form").addEventListener("submit", async (event) => {
+$("prescription-form").addEventListener("submit", async event => {
     event.preventDefault();
-
-    const file = $("prescription-file").files[0];
-
-    if (!file) {
-        setMessage("prescription-message", "Choose a file first.", true);
-        return;
-    }
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append(
-        "preference",
-        $("medicine-preference").value
-    );
-
+    const button = event.currentTarget.querySelector("button");
+    const checkout = $("place-order-button");
+    button.disabled = true;
+    checkout.disabled = true;
+    prescriptionId = null;
     try {
-        const result = await apiRequest("/prescriptions/upload", {
-            method: "POST",
-            body: formData,
-        });
-
-        $("prescription-id").value = result.id;
-
-        setMessage(
-            "prescription-message",
-            `Prescription uploaded. ID: ${result.id}. ` +
-            "It still requires OCR and pharmacist review."
-        );
+        const form = new FormData();
+        form.append("file", $("prescription-file").files[0]);
+        const prescription = await apiRequest("/prescriptions/upload", {method: "POST", body: form});
+        prescriptionId = prescription.id;
+        setMessage("prescription-message", "Prescription attached. Submit your cart to send it to the pharmacy.");
+        const typed = $("typed-text").value.trim();
+        if (typed.length >= 2) {
+            const analysis = new FormData();
+            analysis.append("extracted_text", typed);
+            const result = await apiRequest(`/prescriptions/${prescription.id}/analyze`, {method: "POST", body: analysis});
+            const matches = [...new Set(result.matches.map(item => item.name))].join(", ");
+            setMessage("prescription-message", matches
+                ? `Attached. Catalogue matches for pharmacist verification: ${matches}.`
+                : "Attached. No catalogue matches found in the typed names.");
+        }
     } catch (error) {
-        setMessage("prescription-message", error.message, true);
+        const prefix = prescriptionId ? "Prescription attached. Catalogue lookup failed. " : "";
+        setMessage("prescription-message", prefix + error.message, true);
+    } finally {
+        button.disabled = false;
+        renderCart();
     }
 });
 
-async function loadOrders() {
-    try {
-        const orders = await apiRequest("/orders");
-        const container = $("orders-list");
-        container.innerHTML = "";
-
-        if (!orders.length) {
-            container.textContent = "No orders yet.";
-            return;
-        }
-
-        orders.forEach((order) => {
-            const row = document.createElement("div");
-            row.className = "order-item";
-
-            const heading = document.createElement("strong");
-            heading.textContent = `Order #${order.id}`;
-
-            const status = document.createElement("p");
-            status.textContent = `Status: ${order.status}`;
-
-            const total = document.createElement("p");
-            total.textContent =
-                `Total: ₹${Number(order.total_amount).toFixed(2)}`;
-
-            row.append(heading, status, total);
-            container.appendChild(row);
-        });
-    } catch (error) {
-        $("orders-list").textContent = error.message;
-    }
-}
-
-$("refresh-orders-button").addEventListener("click", loadOrders);
+$("prescription-file").addEventListener("change", () => {
+    prescriptionId = null;
+    setMessage("prescription-message", "Attach the selected file before submitting your order.");
+});

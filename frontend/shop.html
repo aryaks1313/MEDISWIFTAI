@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSwift AI</title>
+    <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body data-role="shop_owner">
+<header class="header">
+    <div class="header-inner">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+            <h1>MediSwift AI</h1>
+            <p>Pharmacy dashboard</p>
+        </div>
+    </div>
+</header>
+
+<main class="container hidden" id="dashboard">
+    <div class="panel user-bar">
+        <strong id="user-name"></strong>
+        <button id="logout-button" class="secondary">Sign out</button>
+    </div>
+    <p id="dashboard-message" class="message" role="status"></p>
+
+    <section class="panel">
+        <h2>Pharmacy profile</h2>
+        <form id="shop-form">
+            <label>Pharmacy name<input name="name" required maxlength="200"></label>
+            <label>Pickup address<textarea name="address" required minlength="5" maxlength="500"></textarea></label>
+            <label>Pharmacy phone<input name="phone" type="tel" required></label>
+            <div class="fields">
+                <label>Latitude<input name="latitude" type="number" step="any" min="-90" max="90"></label>
+                <label>Longitude<input name="longitude" type="number" step="any" min="-180" max="180"></label>
+            </div>
+            <button>Save pharmacy</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Inventory</h2>
+        <form id="inventory-form">
+            <div class="fields">
+                <label>Medicine name<input name="name" required maxlength="200"></label>
+                <label>Generic name<input name="generic_name" required maxlength="200"></label>
+                <label>Brand<input name="brand_name" maxlength="200"></label>
+                <label>Strength<input name="strength" maxlength="100"></label>
+                <label>Dosage form<input name="dosage_form" maxlength="100"></label>
+                <label>Price (₹)<input name="price" type="number" step="0.01" min="0.01" required></label>
+                <label>Stock<input name="stock" type="number" min="0" required></label>
+            </div>
+            <label class="checkbox"><input name="requires_prescription" type="checkbox" checked> Prescription required</label>
+            <button id="save-medicine">Add medicine</button>
+            <button id="clear-medicine" type="button" class="secondary">Clear</button>
+        </form>
+        <div id="inventory-list" class="medicine-grid"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Orders</h2>
+        <button id="refresh-orders-button" class="secondary">Refresh orders</button>
+        <div id="orders-list"></div>
+    </section>
+</main>
+<script src="js/common.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

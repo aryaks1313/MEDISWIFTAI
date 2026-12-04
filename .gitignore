@@ -12,3 +12,4 @@ uploads/prescriptions/
 *.db
 *.sqlite
 *.sqlite3
+.mediswift-demo/

@@ -26,6 +26,18 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class Shop(Base):
+    __tablename__ = "shops"
+
+    id = Column(Integer, primary_key=True)
+    owner_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False)
+    name = Column(String(200), nullable=False)
+    address = Column(Text, nullable=False)
+    phone = Column(String(40), nullable=False)
+    latitude = Column(Float)
+    longitude = Column(Float)
+
+
 class Medicine(Base):
     __tablename__ = "medicines"
 
@@ -38,6 +50,8 @@ class Medicine(Base):
     price = Column(Float, nullable=False)
     stock = Column(Integer, nullable=False, default=0)
     requires_prescription = Column(Boolean, default=True)
+    shop_id = Column(Integer, ForeignKey("shops.id"), index=True)
+    shop = relationship("Shop")
     pharmacy_name = Column(String(200), nullable=True)
     is_active = Column(Boolean, default=True)
 
@@ -72,6 +86,15 @@ class Order(Base):
     )
     status = Column(String(50), default="placed")
     total_amount = Column(Float, nullable=False, default=0)
+    shop_id = Column(Integer, ForeignKey("shops.id"), index=True)
+    shop = relationship("Shop")
+    prescription = relationship("Prescription")
+    delivery_person = relationship("User", foreign_keys=[delivery_person_id])
+    payment_method = Column(String(20))
+    payment_status = Column(String(30))
+    courier_payout = Column(String(30))
+    delivery_latitude = Column(Float)
+    delivery_longitude = Column(Float)
     delivery_address = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
@@ -91,4 +114,5 @@ class OrderItem(Base):
     quantity = Column(Integer, nullable=False)
     unit_price = Column(Float, nullable=False)
 
+    medicine = relationship("Medicine")
     order = relationship("Order", back_populates="items")
