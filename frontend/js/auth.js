@@ -28,7 +28,10 @@ $("register-form").addEventListener("submit", async event => {
     try {
         const email = $("register-email").value.trim();
         await apiRequest("/auth/register", {method: "POST", body: {
-            name: $("register-name").value.trim(), email, password: $("register-password").value
+            name: $("register-name").value.trim(),
+            email,
+            password: $("register-password").value,
+            role: $("register-role").value
         }});
         $("register-form").reset();
         $("login-email").value = email;
@@ -40,6 +43,14 @@ $("register-form").addEventListener("submit", async event => {
 });
 
 apiRequest("/config").then(config => {
+    const roleLabels = {
+        customer: "Customer",
+        shop_owner: "Pharmacy owner",
+        delivery_person: "Delivery partner"
+    };
+    const roles = config.registration_roles || ["customer"];
+    $("register-role").replaceChildren(...roles.map(role => new Option(roleLabels[role], role)));
+    $("register-role-field").classList.toggle("hidden", roles.length < 2);
     if (!config.demo) return;
     $("demo-accounts").classList.remove("hidden");
     for (const button of document.querySelectorAll("[data-demo]")) {

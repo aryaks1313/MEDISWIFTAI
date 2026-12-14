@@ -214,9 +214,20 @@ def health():
 
 # ---------- Authentication ----------
 
+def registration_roles():
+    if DEMO:
+        return ["customer", "shop_owner", "delivery_person"]
+    return ["customer"]
+
+
 @app.get("/api/config")
 def app_config():
-    return {"demo": DEMO, "support_phone": os.getenv("MEDISWIFT_SUPPORT_PHONE")}
+    return {
+        "demo": DEMO,
+        "support_phone": os.getenv("MEDISWIFT_SUPPORT_PHONE"),
+        "registration_roles": registration_roles(),
+    }
+
 
 
 @app.post("/api/auth/register")
@@ -224,9 +235,7 @@ def register(
     data: RegisterRequest,
     db: Session = Depends(get_db),
 ):
-    allowed_roles = {"customer"}
-
-    if data.role not in allowed_roles:
+    if data.role not in registration_roles():
         raise HTTPException(
             status_code=400,
             detail="Invalid registration role",

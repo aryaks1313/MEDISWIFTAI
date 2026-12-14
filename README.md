@@ -14,6 +14,16 @@ Open [MediSwift AI](http://127.0.0.1:8010/) or [Swagger API docs](http://127.0.0
 
 For a fresh checkout, run `py -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` before starting. Use `--port 8011` if port 8010 is busy. The default demo stores its SQLite database and uploaded fixtures in `.mediswift-demo`. Use `--data-dir .mediswift-demo/fresh` for a separate demo dataset.
 
+### Run with Uvicorn reload
+
+From the project root, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+Open [the demo on port 8000](http://127.0.0.1:8000/), click **Register**, and choose **Customer**, **Pharmacy owner**, or **Delivery partner**. Sign in with the new email and password. New pharmacy owners can save a pharmacy profile before listing stock. The root `main:app` entry point uses the local SQLite demo data and seeds the built-in accounts. Keep this entry point on localhost.
+
 ## Demo accounts
 
 On the sign-in page, select a **Try** button or enter the matching credentials. The three accounts share the password `MediSwiftDemo2026!`. These are local demo credentials.
@@ -51,6 +61,6 @@ The model receives typed names and literal catalogue candidates through the loop
 
 ## Existing data and deployment scope
 
-The demo launcher uses its own SQLite database. The normal FastAPI entry point still reads `DATABASE_URL` from the environment, with PostgreSQL supported by the existing SQLAlchemy configuration. Startup adds missing tables and nullable fields. Legacy rows keep their existing data and require explicit pharmacy attribution before they can appear in the shop-scoped catalogue or order queue. The demo checkout and fulfillment actions are enabled by the demo launcher. Public registration creates customer accounts, while pharmacy and courier accounts are provisioned separately.
+The demo launcher uses its own SQLite database. The normal FastAPI entry point still reads `DATABASE_URL` from the environment, with PostgreSQL supported by the existing SQLAlchemy configuration. Startup adds missing tables and nullable fields. Legacy rows keep their existing data and require explicit pharmacy attribution before they can appear in the shop-scoped catalogue or order queue. The demo checkout and fulfillment actions are enabled by the demo launcher. The local demo permits registration for all three roles. The regular `backend.main:app` entry point permits public customer registration only.
 
 Use fictional records in this demo. Payments, refunds, delivery payouts and the customer-care number are simulated. Tracking shows order status with pickup and delivery map links. A live service would need a payment provider and reconciliation, verified pharmacy and pharmacist onboarding, regulated product classification, prescription and dispensing records, applicable service-area checks, secure patient-data handling, and a review of the rules for its launch jurisdictions. For India, consult the [CDSCO Drugs Rules](https://cdsco.gov.in/opencms/en/Acts-and-rules/Drugs-Rules/) and [doorstep delivery notification](https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/DR_G.S.R.%20220%28E%29%20dt_26.03.2020_Doorstep%20delivery%20of%20the%20drugs%20by%20retail%20_Section%2026B.pdf).
