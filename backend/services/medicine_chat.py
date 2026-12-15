@@ -10,6 +10,7 @@ from backend.services.local_catalogue import rank_catalogue_candidates
 class ProductLabel:
     name: str
     active_ingredient: str
+    display_name: str
     uses: str
     source_url: str
     keywords: tuple[str, ...]
@@ -19,7 +20,8 @@ LABELS = (
     ProductLabel(
         "Tylenol Regular Strength 325 mg tablet",
         "Acetaminophen",
-        "The US label lists temporary fever reduction and temporary relief of minor aches and pains, including headaches and toothaches.",
+        "Paracetamol (acetaminophen)",
+        "Temporarily relieves minor aches and pains and reduces fever.",
         "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1622f694-4d63-4c56-8737-fae31f0ecfb7",
         ("tylenol", "regular", "strength", "acetaminophen", "paracetamol", "325", "fever", "temperature",
          "minor", "pain", "pains", "ache", "aches", "headache", "headaches", "toothache", "toothaches"),
@@ -27,7 +29,8 @@ LABELS = (
     ProductLabel(
         "Claritin 10 mg tablet",
         "Loratadine",
-        "The US label lists temporary relief of upper respiratory allergy symptoms such as sneezing, a runny nose, and itchy or watery eyes.",
+        "Loratadine (Claritin)",
+        "Temporarily relieves allergy symptoms such as sneezing, a runny nose, and itchy or watery eyes.",
         "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=acf2d393-53d7-062f-e053-2995a90a0d60",
         ("claritin", "loratadine", "10", "hay", "fever", "allergy", "allergies", "sneeze", "sneezing",
          "runny", "nose", "itchy", "watery", "eye", "eyes"),
@@ -37,7 +40,7 @@ LABELS = (
 QUERY_WORDS = frozenset(
     "a an and about are can do does for from give general help information is label labeled "
     "labelled list listed me medicine medicines mg of on or product products relief relieve relieves "
-    "reduce reduces search show symptoms tablet tablets tell the to use used uses what which with".split()
+    "purpose reduce reduces search show symptoms tablet tablets tell the to usage use used uses what which with".split()
 )
 
 
