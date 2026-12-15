@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MediSwift AI</title>
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body data-role="customer">
 <header class="header">
@@ -68,6 +68,18 @@
         </form>
         <p id="prescription-message" class="message" role="status"></p>
     </section>
+    <section class="panel medicine-chat">
+        <h2>Medicine information chat</h2>
+        <p>Search a small reference library of US product labels. Ask about a medicine name or a labeled use.</p>
+        <form id="medicine-chat-form">
+            <label for="medicine-chat-question">Medicine name or use</label>
+            <input id="medicine-chat-question" type="text" minlength="2" maxlength="180" required
+                   placeholder="Try fever, sneezing, or What is Claritin used for?" autocomplete="off">
+            <button type="submit">Ask about labeled uses</button>
+        </form>
+        <p id="medicine-chat-status" role="status"></p>
+        <div id="medicine-chat-replies" role="log" aria-label="Medicine information replies"></div>
+    </section>
     <section class="panel order-history">
         <h2>Track your orders</h2>
         <button id="refresh-orders-button" class="secondary">Refresh orders</button>
@@ -76,5 +88,6 @@
 </main>
 <script src="js/common.js"></script>
 <script src="js/app.js"></script>
+<script src="js/medicine-chat.js"></script>
 </body>
 </html>

@@ -20,7 +20,13 @@ def catalogue_candidates(typed_names, catalogue):
     return candidates
 
 
-def rank_catalogue_candidates(typed_names, candidates):
+def rank_catalogue_candidates(
+    typed_names,
+    candidates,
+    *,
+    fields=("id", "name", "brand_name", "strength", "dosage_form"),
+    matching_rule="Rank catalogue entries by how literally their name, brand, strength and form match the supplied text.",
+):
     """The local model can rank literal matches, without adding or dropping any."""
     model = os.getenv("MEDISWIFT_OLLAMA_MODEL")
     if not model or not candidates:
@@ -35,14 +41,13 @@ def rank_catalogue_candidates(typed_names, candidates):
             "options": {"temperature": 0, "num_predict": 256},
             "messages": [
                 {"role": "system", "content": (
-                    'Rank catalogue entries by how literally their name, brand, strength and form match '
-                    'the supplied text. Return {"ids": [integer IDs]} in descending order. '
+                    f'{matching_rule} Return {{"ids": [integer IDs]}} in descending order. '
                     'Never provide medical advice, recommend substitutes, or invent records.'
                 )},
                 {"role": "user", "content": json.dumps({
                     "typed_names": typed_names,
                     "catalogue": [
-                        {key: item[key] for key in ("id", "name", "brand_name", "strength", "dosage_form")}
+                        {key: item[key] for key in fields}
                         for item in candidates[:20]
                     ]
                 })},

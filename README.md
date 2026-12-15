@@ -59,6 +59,20 @@ The demo includes literal catalogue search for typed names. OCR is outside this 
 
 The model receives typed names and literal catalogue candidates through the loopback Ollama endpoint. It can reorder candidates while the original candidate set remains intact. The service falls back to literal matches if Ollama is unavailable. The pharmacy reviews the original uploaded file and makes the decision for each order. No hosted AI API key is required.
 
+## Medicine information chat
+
+Sign in as a customer and open **Medicine information chat** on the dashboard. Try `fever`, `What is Claritin used for?`, or `headache or sneezing`. The panel shows product-specific summaries and US DailyMed label links. The reference library currently covers Tylenol Regular Strength 325 mg tablets and Claritin 10 mg tablets. References are separate from pharmacy inventory.
+
+Start with Ollama to demonstrate model ranking:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.demo --port 8015 --ollama-model qwen2.5:3b
+```
+
+Open http://127.0.0.1:8015/ and use **Try customer**. The chat sends requests to customer-only `POST /api/medicine-chat`. The server retrieves candidates using supported product and use terms. Ollama can reorder the candidates, while the server supplies the summaries and citations. If the model is absent, times out, or returns an unusable ranking, the same reference results remain available. The panel labels the mode as **Ranked by local Ollama** or **Matched by label search**.
+
+Try `Demo Saline` or `Can I take Claritin with my other medicine?` for the out-of-scope response. The chat provides general label information and directs personal medication questions to a pharmacist.
+
 ## Existing data and deployment scope
 
 The demo launcher uses its own SQLite database. The normal FastAPI entry point still reads `DATABASE_URL` from the environment, with PostgreSQL supported by the existing SQLAlchemy configuration. Startup adds missing tables and nullable fields. Legacy rows keep their existing data and require explicit pharmacy attribution before they can appear in the shop-scoped catalogue or order queue. The demo checkout and fulfillment actions are enabled by the demo launcher. The local demo permits registration for all three roles. The regular `backend.main:app` entry point permits public customer registration only.

@@ -164,7 +164,7 @@ a { color: var(--blue-dark); text-underline-offset: .18em; }
 }
 
 [data-role="customer"] #dashboard > .panel { margin-bottom: 0; }
-[data-role="customer"] :is(.user-bar, #dashboard-message, .order-history) { grid-column: 1 / -1; }
+[data-role="customer"] :is(.user-bar, #dashboard-message, .medicine-chat, .order-history) { grid-column: 1 / -1; }
 [data-role="customer"] .prescription { grid-column: 1; }
 [data-role="customer"] .checkout { grid-column: 2; grid-row: span 2; }
 
@@ -245,3 +245,13 @@ a { color: var(--blue-dark); text-underline-offset: .18em; }
     [data-role="customer"] #dashboard:not(.hidden) { grid-template-columns: minmax(0, 1fr); }
     [data-role="customer"] .checkout { grid-column: 1; grid-row: auto; }
 }
+
+#medicine-chat-replies > article {
+    margin-top: .75rem;
+    padding-top: .875rem;
+    border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+
+#medicine-chat-replies li + li { margin-top: .75rem; }
+#medicine-chat-status:empty { display: none; }

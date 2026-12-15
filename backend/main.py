@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from backend.database import get_db
 from backend.migrate import initialize_database
 from backend.services.local_catalogue import catalogue_candidates, rank_catalogue_candidates
+from backend.services.medicine_chat import search_medicine_labels
 from backend.models import (
     Medicine,
     Order,
@@ -687,6 +688,18 @@ def update_order_status(order_id: int, data: OrderStatusRequest, db: Session = D
             order.payment_status = "paid"
     db.commit()
     return order_payload(order, user)
+
+
+class MedicineChatRequest(BaseModel):
+    question: str = Field(min_length=2, max_length=180)
+
+
+@app.post("/api/medicine-chat")
+def medicine_chat(
+    data: MedicineChatRequest,
+    user: User = Depends(require_roles("customer")),
+):
+    return search_medicine_labels(data.question)
 
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
