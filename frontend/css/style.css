@@ -255,3 +255,47 @@ a { color: var(--blue-dark); text-underline-offset: .18em; }
 
 #medicine-chat-replies li + li { margin-top: .75rem; }
 #medicine-chat-status:empty { display: none; }
+
+.customer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.medicine-chat-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .625rem .875rem;
+    border-radius: .65rem;
+    background: var(--blue);
+    color: white;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.medicine-chat-link:hover { background: var(--blue-dark); }
+
+.chat-bubble {
+    position: relative;
+    width: 1.125rem;
+    height: .875rem;
+    border: 2px solid currentColor;
+    border-radius: .3rem;
+}
+
+.chat-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -.25rem;
+    left: .125rem;
+    width: .25rem;
+    height: .25rem;
+    border-left: 2px solid currentColor;
+    background: var(--blue);
+    transform: skewY(-30deg);
+}
+
+.medicine-chat-link:hover .chat-bubble::after { background: var(--blue-dark); }
+#medicine-chat { scroll-margin-top: 1rem; }

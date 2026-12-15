@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MediSwift AI</title>
-    <link rel="stylesheet" href="css/style.css?v=3">
+    <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body data-role="customer">
 <header class="header">
@@ -20,7 +20,13 @@
 <main class="container hidden" id="dashboard">
     <div class="panel user-bar">
         <strong id="user-name"></strong>
-        <button id="logout-button" class="secondary">Sign out</button>
+        <div class="customer-tools">
+            <a class="medicine-chat-link" href="#medicine-chat">
+                <span class="chat-bubble" aria-hidden="true"></span>
+                Medicine chat
+            </a>
+            <button id="logout-button" class="secondary">Sign out</button>
+        </div>
     </div>
     <p id="dashboard-message" class="message" role="status"></p>
 
@@ -68,8 +74,8 @@
         </form>
         <p id="prescription-message" class="message" role="status"></p>
     </section>
-    <section class="panel medicine-chat">
-        <h2>Medicine information chat</h2>
+    <section id="medicine-chat" class="panel medicine-chat" tabindex="-1" aria-labelledby="medicine-chat-title">
+        <h2 id="medicine-chat-title">Medicine information chat</h2>
         <p>Search a small reference library of US product labels. Ask about a medicine name or a labeled use.</p>
         <form id="medicine-chat-form">
             <label for="medicine-chat-question">Medicine name or use</label>
