@@ -76,12 +76,12 @@
     </section>
     <section id="medicine-chat" class="panel medicine-chat" tabindex="-1" aria-labelledby="medicine-chat-title">
         <h2 id="medicine-chat-title">Medicine information chat</h2>
-        <p>Search a small reference library of US product labels. Ask about a medicine name or a labeled use.</p>
+        <p>Enter a medicine or brand name for a short answer based on a US product label.</p>
         <form id="medicine-chat-form">
             <label for="medicine-chat-question">Medicine name or use</label>
             <input id="medicine-chat-question" type="text" minlength="2" maxlength="180" required
-                   placeholder="Try paracetamol or loratadine" autocomplete="off">
-            <button type="submit">Ask about labeled uses</button>
+                   placeholder="Try paracetamol, metformin, or omeprazole" autocomplete="off">
+            <button type="submit">Ask what it is used for</button>
         </form>
         <p id="medicine-chat-status" role="status"></p>
         <div id="medicine-chat-replies" role="log" aria-label="Medicine information replies"></div>
@@ -94,6 +94,6 @@
 </main>
 <script src="js/common.js"></script>
 <script src="js/app.js"></script>
-<script src="js/medicine-chat.js?v=2"></script>
+<script src="js/medicine-chat.js?v=3"></script>
 </body>
 </html>

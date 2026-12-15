@@ -61,17 +61,17 @@ The model receives typed names and literal catalogue candidates through the loop
 
 ## Medicine information chat
 
-Sign in as a customer and open **Medicine information chat** on the dashboard. Try `fever`, `What is Claritin used for?`, or `headache or sneezing`. The panel shows product-specific summaries and US DailyMed label links. The reference library currently covers Tylenol Regular Strength 325 mg tablets and Claritin 10 mg tablets. References are separate from pharmacy inventory.
+Sign in as a customer. Open **Medicine chat** and enter a medicine or brand name, such as `paracetamol`, `metformin` or `omeprazole`. The app checks bundled examples first and looks up other names in the US [openFDA drug label API](https://open.fda.gov/apis/drug/label/). The online lookup needs internet access and can only answer for matching US labels. The bot is separate from pharmacy inventory and provides general product information.
 
-Start with Ollama to demonstrate model ranking:
+The chat defaults to local Ollama `qwen2.5:3b`. Install the model with `ollama pull qwen2.5:3b`, keep Ollama running, and start the app from the project root:
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.demo --port 8015 --ollama-model qwen2.5:3b
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload --port 8015
 ```
 
-Open http://127.0.0.1:8015/ and use **Try customer**. The chat sends requests to customer-only `POST /api/medicine-chat`. The server retrieves candidates using supported product and use terms. Ollama can reorder the candidates, while the server supplies the summaries and citations. If the model is absent, times out, or returns an unusable ranking, the same reference results remain available. The panel labels the mode as **Ranked by local Ollama** or **Matched by label search**.
+Use `backend.main:app` in place of `main:app` to use your configured database and existing customer login. The root entry point uses the demo database and **Try customer**.
 
-Try `Demo Saline` or `Can I take Claritin with my other medicine?` for the out-of-scope response. The chat provides general label information and directs personal medication questions to a pharmacist.
+The backend sends the retrieved product label text to local Ollama. The model returns a short textual answer in JSON. The server accepts it only when it reproduces a complete sentence from the supplied evidence, then attaches the source URL. If the model is unavailable or the answer fails validation, the app shows a short source statement or links to the full label. Bundled examples remain available offline.
 
 ## Existing data and deployment scope
 

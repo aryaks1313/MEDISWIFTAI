@@ -32,33 +32,18 @@ def rank_catalogue_candidates(
     if not model or not candidates:
         return candidates, "local_text_match"
 
-    request = Request(
-        "http://127.0.0.1:11434/api/chat",
-        data=json.dumps({
-            "model": model,
-            "stream": False,
-            "format": "json",
-            "options": {"temperature": 0, "num_predict": 256},
-            "messages": [
-                {"role": "system", "content": (
-                    f'{matching_rule} Return {{"ids": [integer IDs]}} in descending order. '
-                    'Never provide medical advice, recommend substitutes, or invent records.'
-                )},
-                {"role": "user", "content": json.dumps({
-                    "typed_names": typed_names,
-                    "catalogue": [
-                        {key: item[key] for key in fields}
-                        for item in candidates[:20]
-                    ]
-                })},
-            ],
-        }).encode(),
-        headers={"Content-Type": "application/json"},
-    )
+    messages = [
+        {"role": "system", "content": (
+            f'{matching_rule} Return {{"ids": [integer IDs]}} in descending order. '
+            'Never provide medical advice, recommend substitutes, or invent records.'
+        )},
+        {"role": "user", "content": json.dumps({
+            "typed_names": typed_names,
+            "catalogue": [{key: item[key] for key in fields} for item in candidates[:20]],
+        })},
+    ]
     try:
-        with urlopen(request, timeout=20) as response:
-            result = json.load(response)
-        ranks = json.loads(result["message"]["content"])["ids"]
+        ranks = ollama_json(model, messages, max_tokens=256)["ids"]
         if not isinstance(ranks, list):
             raise ValueError("Invalid catalogue ranking")
         positions = {item_id: position for position, item_id in enumerate(ranks) if type(item_id) is int}
@@ -68,3 +53,20 @@ def rank_catalogue_candidates(
     except (URLError, TimeoutError, ValueError, TypeError, KeyError):
         logger.info("Local catalogue ranking unavailable; using literal matches")
         return candidates, "local_text_match"
+
+
+def ollama_json(model, messages, *, max_tokens, schema=None):
+    request = Request(
+        "http://127.0.0.1:11434/api/chat",
+        data=json.dumps({
+            "model": model,
+            "stream": False,
+            "format": schema or "json",
+            "options": {"temperature": 0, "num_predict": max_tokens},
+            "messages": messages,
+        }).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urlopen(request, timeout=20) as response:
+        result = json.load(response)
+    return json.loads(result["message"]["content"])
