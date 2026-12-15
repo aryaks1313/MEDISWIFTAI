@@ -44,7 +44,9 @@ medicineChatForm.addEventListener("submit", async event => {
         input.value = "";
         medicineChatStatus.textContent = matches.length ? "Label search complete." : "No answer available.";
     } catch (error) {
-        medicineChatStatus.textContent = error.message;
+        medicineChatStatus.textContent = [404, 405].includes(error.status)
+            ? "This server does not have the medicine chat endpoint. Restart Uvicorn from the updated project and reopen the URL shown in the terminal."
+            : error.message;
     } finally {
         button.disabled = false;
     }

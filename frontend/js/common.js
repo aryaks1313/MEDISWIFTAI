@@ -21,7 +21,9 @@ async function apiRequest(path, {method = "GET", body, file = false} = {}) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
         const detail = Array.isArray(result.detail) ? result.detail.map(item => item.msg).join(". ") : result.detail;
-        throw new Error(detail || `Request failed (${response.status})`);
+        const error = new Error(detail || `Request failed (${response.status})`);
+        error.status = response.status;
+        throw error;
     }
     return result;
 }
